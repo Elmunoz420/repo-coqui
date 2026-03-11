@@ -1,107 +1,98 @@
-package com.formapi.model;
-
-/**
- * FormRequest Model
- * 
- * This class represents the form data sent from the frontend.
- * It contains all the fields that the user fills in the form.
- * 
- * This is a POJO (Plain Old Java Object) used to deserialize
- * the incoming JSON request body.
- * 
- * @author University Student
- * @version 1.0
- */
-public class FormRequest {
-
-    // User's full name
-    private String nombre;
-    
-    // User's email address
-    private String email;
-    
-    // User's phone number
-    private String telefono;
-    
-    // Subject or topic of the message
-    private String asunto;
-    
-    // Detailed message content
-    private String mensaje;
+    package com.formapi.model;
 
     /**
-     * Default constructor required for JSON deserialization
+     * Modelo de entrada del formulario.
+     *
+     * Aqui se guardan los datos que manda el frontend.
+     * Spring usa esta clase para convertir el JSON en un objeto Java.
+     *
+     * @author University Student
+     * @version 1.0
      */
-    public FormRequest() {
-    }
+    public class FormRequest {
 
-    /**
-     * Constructor with all fields
-     * 
-     * @param nombre user's name
-     * @param email user's email
-     * @param telefono user's phone
-     * @param asunto message subject
-     * @param mensaje message content
-     */
-    public FormRequest(String nombre, String email, String telefono, String asunto, String mensaje) {
-        this.nombre = nombre;
-        this.email = email;
-        this.telefono = telefono;
-        this.asunto = asunto;
-        this.mensaje = mensaje;
-    }
+        // Nombre del usuario
+        private String nombre;
+        
+        // Correo del usuario
+        private String email;
+        
+        // Telefono del usuario
+        private String telefono;
+        
+        // Asunto del mensaje
+        private String asunto;
+        
+        // Contenido del mensaje
+        private String mensaje;
 
-    // Getters and Setters
+        /**
+         * Constructor vacio.
+         */
+        public FormRequest() {
+        }
 
-    public String getNombre() {
-        return nombre;
-    }
+        /**
+         * Constructor con todos los campos.
+         */
+        public FormRequest(String nombre, String email, String telefono, String asunto, String mensaje) {
+            this.nombre = nombre;
+            this.email = email;
+            this.telefono = telefono;
+            this.asunto = asunto;
+            this.mensaje = mensaje;
+        }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+        // Metodos get y set
 
-    public String getEmail() {
-        return email;
-    }
+        public String getNombre() {
+            return nombre;
+        }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+        public void setNombre(String nombre) {
+            this.nombre = nombre;
+        }
 
-    public String getTelefono() {
-        return telefono;
-    }
+        public String getEmail() {
+            return email;
+        }
 
-    public void setTelefono(String telefono) {
-        this.telefono = telefono;
-    }
+        public void setEmail(String email) {
+            this.email = email;
+        }
 
-    public String getAsunto() {
-        return asunto;
-    }
+        public String getTelefono() {
+            return telefono;
+        }
 
-    public void setAsunto(String asunto) {
-        this.asunto = asunto;
-    }
+        public void setTelefono(String telefono) {
+            this.telefono = telefono;
+        }
 
-    public String getMensaje() {
-        return mensaje;
-    }
+        public String getAsunto() {
+            return asunto;
+        }
 
-    public void setMensaje(String mensaje) {
-        this.mensaje = mensaje;
-    }
+        public void setAsunto(String asunto) {
+            this.asunto = asunto;
+        }
 
-    @Override
-    public String toString() {
-        return "FormRequest{" +
-                "nombre='" + nombre + '\'' +
-                ", email='" + email + '\'' +
-                ", telefono='" + telefono + '\'' +
-                ", asunto='" + asunto + '\'' +
-                ", mensaje='" + mensaje + '\'' +
-                '}';
+        public String getMensaje() {
+            return mensaje;
+        }
+
+        public void setMensaje(String mensaje) {
+            this.mensaje = mensaje;
+        }
+
+        @Override
+        public String toString() {
+            return "FormRequest{" +
+                    "nombre='" + nombre + '\'' +
+                    ", email='" + email + '\'' +
+                    ", telefono='" + telefono + '\'' +
+                    ", asunto='" + asunto + '\'' +
+                    ", mensaje='" + mensaje + '\'' +
+                    '}';
+        }
     }
-}

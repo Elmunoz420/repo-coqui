@@ -2,104 +2,102 @@ package com.formapi.services;
 
 import com.formapi.model.FormRequest;
 import com.formapi.model.FormResponse;
+import com.formapi.model.SubmissionRecord;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
 /**
- * FormService - Business Logic Layer
- * 
- * This service class contains all the business logic for processing form data.
- * It validates the form request and generates appropriate responses.
- * 
- * The @Service annotation marks this class as a Spring service component,
- * making it available for dependency injection.
- * 
- * Following best practices, business logic is separated from the controller.
- * 
+ * FormService - Capa de servicio
+ *
+ * Aqui esta la logica principal del backend.
+ * Esta clase valida los datos, genera informacion nueva,
+ * guarda el registro en memoria y arma la respuesta.
+ *
  * @author University Student
- * @version 1.0
+ * @version 2.0
  */
 @Service
 public class FormService {
 
+    // Esta lista funciona como una base de datos en memoria.
+    // Aqui se guardan todos los formularios validos.
+    private final List<SubmissionRecord> submissions = Collections.synchronizedList(new ArrayList<>());
+
     /**
-     * Validates that all required fields in the form request are present
-     * and not empty.
-     * 
-     * This method checks each field to ensure it is not null and not blank.
-     * 
-     * @param request the form request to validate
-     * @return true if all fields are valid, false otherwise
+     * Revisa que todos los campos tengan informacion.
+     * Si falta algo, el formulario no se procesa.
      */
     public boolean validateFormRequest(FormRequest request) {
-        // Check if request object is null
         if (request == null) {
             return false;
         }
 
-        // Validate nombre (name) - must not be null or empty
+        // Cada campo debe existir y no venir vacio
         if (request.getNombre() == null || request.getNombre().trim().isEmpty()) {
             return false;
         }
-
-        // Validate email - must not be null or empty
         if (request.getEmail() == null || request.getEmail().trim().isEmpty()) {
             return false;
         }
-
-        // Validate telefono (phone) - must not be null or empty
         if (request.getTelefono() == null || request.getTelefono().trim().isEmpty()) {
             return false;
         }
-
-        // Validate asunto (subject) - must not be null or empty
         if (request.getAsunto() == null || request.getAsunto().trim().isEmpty()) {
             return false;
         }
-
-        // Validate mensaje (message) - must not be null or empty
         if (request.getMensaje() == null || request.getMensaje().trim().isEmpty()) {
             return false;
         }
 
-        // All validations passed
         return true;
     }
 
     /**
-     * Processes the form request and generates a response.
-     * 
-     * This method creates a personalized response message and a summary
-     * of the processed data.
-     * 
-     * @param request the validated form request
-     * @return FormResponse containing success status, message, and processed data
+     * Procesa un formulario valido.
+     *
+     * Aqui el sistema genera un ID, una fecha,
+     * crea el registro, lo guarda en memoria
+     * y devuelve una respuesta de exito.
      */
     public FormResponse processFormData(FormRequest request) {
-        // Create a personalized message for the user
+        // Genera un ID corto para identificar el registro
+        String registrationId = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+
+        // Guarda la fecha y hora en que se proceso el formulario
+        String timestamp = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+
+        // Calcula el numero consecutivo del envio
+        int submissionNumber = submissions.size() + 1;
+
+        // Crea el registro completo y lo guarda en memoria
+        SubmissionRecord record = new SubmissionRecord(registrationId, timestamp, submissionNumber, request);
+        submissions.add(record);
+
+        // Arma el mensaje de respuesta para el frontend
         String message = String.format(
-            "¡Gracias %s! Hemos recibido tu mensaje correctamente.",
-            request.getNombre()
+            "¡Gracias %s! Tu solicitud fue registrada con el ticket #%s.",
+            request.getNombre(), registrationId
         );
 
-        // Generate a summary of the processed data
         String processedData = String.format(
-            "Hola %s, hemos recibido tu mensaje sobre '%s' y te contactaremos " +
-            "pronto al correo %s o al teléfono %s. Tu mensaje fue: '%s'",
-            request.getNombre(),
-            request.getAsunto(),
-            request.getEmail(),
-            request.getTelefono(),
-            request.getMensaje()
+            "Registro #%s | Folio: %d | Fecha: %s | De: %s (%s) | Asunto: %s | Total registros en sistema: %d",
+            registrationId, submissionNumber, timestamp,
+            request.getNombre(), request.getEmail(),
+            request.getAsunto(), submissions.size()
         );
 
-        // Create and return the response
         return new FormResponse(true, message, processedData);
     }
 
     /**
-     * Creates an error response when validation fails.
-     * 
-     * @return FormResponse indicating validation failure
+     * Devuelve la respuesta de error cuando la validacion falla.
      */
     public FormResponse createValidationErrorResponse() {
         return new FormResponse(
@@ -107,5 +105,20 @@ public class FormService {
             "Error: Todos los campos son obligatorios. Por favor, completa el formulario.",
             "Validation failed: One or more required fields are missing or empty."
         );
+    }
+
+    /**
+     * Devuelve todos los formularios guardados en memoria.
+     * Sirve para pruebas y para ver los registros acumulados.
+     */
+    public List<SubmissionRecord> getAllSubmissions() {
+        return Collections.unmodifiableList(submissions);
+    }
+
+    /**
+     * Devuelve cuántos formularios hay guardados.
+     */
+    public int getSubmissionCount() {
+        return submissions.size();
     }
 }

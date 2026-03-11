@@ -4,14 +4,11 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * Main application class for the Form API Backend
- * 
- * This is the entry point of the Spring Boot application.
- * The @SpringBootApplication annotation enables auto-configuration,
- * component scanning, and configuration.
- * 
- * The application runs on port 8080 by default.
- * 
+ * Clase principal de la aplicacion.
+ *
+ * Desde aqui arranca Spring Boot.
+ * Tambien es el punto de entrada del backend.
+ *
  * @author University Student
  * @version 1.0
  */
@@ -19,9 +16,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class FormApiApplication {
 
     /**
-     * Main method that starts the Spring Boot application
-     * 
-     * @param args command line arguments
+     * Metodo main que inicia la aplicacion.
      */
     public static void main(String[] args) {
         SpringApplication.run(FormApiApplication.class, args);

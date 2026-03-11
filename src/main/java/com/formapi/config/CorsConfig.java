@@ -6,18 +6,20 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * CorsConfig - CORS Configuration
- * 
- * This configuration class enables Cross-Origin Resource Sharing (CORS),
- * which allows the frontend application running on a different origin
- * (e.g., localhost:3000) to make requests to this backend API (localhost:8080).
- * 
- * Without CORS configuration, browsers block cross-origin requests
- * for security reasons.
- * 
- * The @Configuration annotation indicates that this class provides
- * Spring configuration.
- * 
+ * CorsConfig - Configuración de CORS
+ *
+ * Esta clase se encarga de habilitar CORS (Cross-Origin Resource Sharing)
+ * en la aplicación. Básicamente permite que un frontend que está corriendo
+ * en otro origen (por ejemplo un React en localhost:3000) pueda comunicarse
+ * con este backend que corre en localhost:8080.
+ *
+ * Si no configuramos CORS, el navegador bloquearía estas peticiones por
+ * razones de seguridad, ya que por defecto no se permiten solicitudes
+ * entre diferentes orígenes.
+ *
+ * La anotación @Configuration indica que esta clase contiene configuraciones
+ * que Spring debe cargar al iniciar la aplicación.
+ *
  * @author University Student
  * @version 1.0
  */
@@ -25,29 +27,37 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class CorsConfig {
 
     /**
-     * Configures CORS mappings for the application.
-     * 
-     * This method creates a WebMvcConfigurer bean that customizes the
-     * Spring MVC configuration to allow cross-origin requests.
-     * 
-     * Configuration details:
-     * - Allowed Origin: http://localhost:3000 (React frontend)
-     * - Allowed Methods: GET, POST, PUT, DELETE, OPTIONS
-     * - Allowed Headers: All headers (*)
-     * - Allow Credentials: true (allows cookies and authentication headers)
-     * 
-     * @return WebMvcConfigurer with CORS configuration
+     * Método que define cómo se manejarán las peticiones CORS en el proyecto.
+     *
+     * Aquí creamos un bean de tipo WebMvcConfigurer que nos permite
+     * personalizar la configuración de Spring MVC.
+     *
+     * En este caso permitimos que el frontend pueda hacer solicitudes
+     * al backend sin que el navegador las bloquee.
+     *
+     * Configuración aplicada:
+     * - Origen permitido: http://localhost:3000 (donde corre el frontend en React)
+     * - Métodos HTTP permitidos: GET, POST, PUT, DELETE y OPTIONS
+     * - Headers permitidos: todos
+     * - Credenciales habilitadas: permite enviar cookies o headers de autenticación
+     *
+     * @return configuración de CORS para toda la aplicación
      */
     @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
+
+            /**
+             * Este método registra las reglas de CORS para los endpoints
+             * del backend.
+             */
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**") // Apply CORS to all endpoints
-                        .allowedOrigins("http://localhost:3000") // Allow React frontend
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Allow these HTTP methods
-                        .allowedHeaders("*") // Allow all headers
-                        .allowCredentials(true); // Allow credentials (cookies, authorization headers)
+                registry.addMapping("/**") // aplica la configuración a todas las rutas del API
+                        .allowedOrigins("http://localhost:3000") // permite peticiones desde el frontend
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // métodos HTTP permitidos
+                        .allowedHeaders("*") // permite cualquier tipo de header
+                        .allowCredentials(true); // permite enviar cookies o tokens de autenticación
             }
         };
     }

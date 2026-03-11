@@ -2,26 +2,20 @@ package com.formapi.controller;
 
 import com.formapi.model.FormRequest;
 import com.formapi.model.FormResponse;
+import com.formapi.model.SubmissionRecord;
 import com.formapi.services.FormService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
- * FormController - REST API Controller
- * 
- * This controller handles HTTP requests related to form submissions.
- * It acts as the entry point for the API and delegates business logic
- * to the FormService.
- * 
- * The @RestController annotation combines @Controller and @ResponseBody,
- * making all methods return data directly as JSON instead of view names.
- * 
- * The @RequestMapping sets the base path for all endpoints in this controller.
- * 
- * This class follows the Single Responsibility Principle by only handling
- * HTTP request/response logic, while business logic resides in the service layer.
- * 
+ * FormController - Controlador de la API
+ *
+ * Esta clase recibe las peticiones HTTP,
+ * llama al servicio y devuelve la respuesta.
+ *
  * @author University Student
  * @version 1.0
  */
@@ -29,46 +23,31 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/form")
 public class FormController {
 
-    // Service dependency injected via constructor
+    // Servicio principal del formulario
     private final FormService formService;
 
     /**
-     * Constructor-based dependency injection.
-     * 
-     * Spring automatically injects the FormService when creating this controller.
-     * Constructor injection is the recommended approach for mandatory dependencies.
-     * 
-     * @param formService the service that handles business logic
+     * Constructor del controlador.
      */
     public FormController(FormService formService) {
         this.formService = formService;
     }
 
     /**
-     * POST endpoint to submit form data
-     * 
-     * Endpoint: POST /api/form/submit
-     * 
-     * This method receives form data as JSON, validates it, processes it,
-     * and returns an appropriate response.
-     * 
-     * @param request FormRequest object with form data from the frontend
-     * @return ResponseEntity containing FormResponse and appropriate HTTP status
-     * 
-     * HTTP Status Codes:
-     * - 200 OK: Form processed successfully
-     * - 400 BAD REQUEST: Validation failed
+     * Recibe el formulario enviado por el frontend.
+     * Si es valido, lo procesa.
+     * Si no es valido, devuelve error 400.
      */
     @PostMapping("/submit")
     public ResponseEntity<FormResponse> submitForm(@RequestBody FormRequest request) {
         
-        // Log the received request (useful for debugging)
+        // Muestra en consola lo que llego
         System.out.println("Received form submission: " + request);
 
-        // Step 1: Validate the form request using the service
+        // Primero valida los datos
         boolean isValid = formService.validateFormRequest(request);
 
-        // Step 2: If validation fails, return error response with 400 status
+        // Si algo esta mal, devuelve error
         if (!isValid) {
             FormResponse errorResponse = formService.createValidationErrorResponse();
             return ResponseEntity
@@ -76,26 +55,43 @@ public class FormController {
                     .body(errorResponse);
         }
 
-        // Step 3: If validation succeeds, process the form data
+        // Si todo esta bien, procesa y guarda el formulario
         FormResponse successResponse = formService.processFormData(request);
 
-        // Step 4: Return success response with 200 status
+        // Devuelve la respuesta exitosa
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(successResponse);
     }
 
     /**
-     * GET endpoint to check if the API is running
-     * 
-     * Endpoint: GET /api/form/health
-     * 
-     * This is a simple health check endpoint to verify the API is operational.
-     * 
-     * @return String message confirming the API is running
+     * Devuelve todos los formularios guardados.
+     */
+    @GetMapping("/submissions")
+    public ResponseEntity<List<SubmissionRecord>> getAllSubmissions() {
+        List<SubmissionRecord> all = formService.getAllSubmissions();
+        return ResponseEntity.ok(all);
+    }
+
+    /**
+     * Devuelve cuántos formularios hay guardados.
+     */
+    @GetMapping("/submissions/count")
+    public ResponseEntity<String> getSubmissionCount() {
+        int count = formService.getSubmissionCount();
+        return ResponseEntity.ok("Total submissions stored: " + count);
+    }
+
+    /**
+     * Endpoint simple para saber si la API esta activa.
      */
     @GetMapping("/health")
     public ResponseEntity<String> healthCheck() {
         return ResponseEntity.ok("Form API is running successfully on port 8080!");
+    }
+
+    @GetMapping("/")
+    public String home() {
+        return "Backend Form API funcionando correctamente";
     }
 }
